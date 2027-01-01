@@ -1,0 +1,26 @@
+{
+ "name": "matchpulse",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "dev": "next dev",
+  "build": "next build",
+  "typecheck": "tsc --noEmit",
+  "test": "node --experimental-strip-types --test lib/core.test.ts"
+ },
+ "dependencies": {
+  "next": "^16.0.10",
+  "react": "^19.2.3",
+  "react-dom": "^19.2.3",
+  "server-only": "^0.0.1",
+  "@supabase/ssr": "^0.6.1",
+  "@supabase/supabase-js": "^2.49.0"
+ },
+ "devDependencies": {
+  "typescript": "^5.7.0",
+  "@types/node": "^22.0.0",
+  "@types/react": "^19.0.0",
+  "tailwindcss": "^4.1.0",
+  "@tailwindcss/postcss": "^4.1.0"
+ }
+}

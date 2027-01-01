@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@theme { --color-bg:#101418; --color-panel:#171d23; --color-line:#2a343d; --color-pulse:#19e3d3; --color-up:#49c97a; --color-ink:#eef3f5; --color-mute:#93a1ab; }
+body { background:var(--color-bg); color:var(--color-ink); font-family:system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+@layer components {
+  .field { @apply w-full rounded border border-line bg-panel p-3; }
+  .btn { @apply w-full rounded bg-pulse p-3 font-semibold text-bg; }
+}
