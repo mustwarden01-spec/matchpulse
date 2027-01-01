@@ -1,0 +1,50 @@
+name: MATCHPULSE
+on:
+  workflow_dispatch:
+  push:
+    paths: [matchpulse.zip]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip dosyasını aç ve depoya kaydet
+        run: |
+          if [ -f matchpulse.zip ]; then
+            unzip -oq matchpulse.zip -d /tmp/x && cp -r /tmp/x/matchpulse/. .
+            git config user.name "${{ github.actor }}"
+            git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet || (git commit -m "Proje dosyaları" && git push)
+          fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck
+  apk:
+    needs: build
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: APK oluştur
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          mkdir www && echo "<p>MATCHPULSE</p>" > www/index.html
+          jq -n --arg url "$SITE_URL" '{appId:"com.matchpulse.app",appName:"MATCHPULSE",webDir:"www",server:{url:$url}}' > capacitor.config.json
+          npx cap add android
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matchpulse-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
