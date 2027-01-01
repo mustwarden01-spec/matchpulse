@@ -1,4 +1,5 @@
 import "server-only";
+import type { CookieList } from "./cookie-type";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -9,7 +10,7 @@ export async function db() {
   const jar = await cookies();
   return createServerClient(url, key, { cookies: {
     getAll: () => jar.getAll(),
-    setAll: list => { try { list.forEach(c => jar.set(c.name, c.value, c.options)); } catch { /* sayfa render'ında çerez yazılamaz; proxy yeniler */ } },
+    setAll: (list: CookieList) => { try { list.forEach(c => jar.set(c.name, c.value, c.options)); } catch { /* sayfa render'ında çerez yazılamaz; proxy yeniler */ } },
   } });
 }
 export async function requireUser() {

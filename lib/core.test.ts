@@ -58,7 +58,8 @@ test("market sonucu skordan hesaplanır", () => {
 
 import { breakdown } from "./core.ts";
 test("kırılım yalnızca sonuçlanan grupları gösterir", () => {
-  const r = breakdown([{ odds: 2, outcome: "won", m: "a" }, { odds: 2, outcome: null, m: "b" }] as const satisfies readonly object[] as any[], p => p.m);
+  const picks: { odds: number; outcome: "won" | null; m: string }[] = [{ odds: 2, outcome: "won", m: "a" }, { odds: 2, outcome: null, m: "b" }];
+  const r = breakdown(picks, p => p.m);
   assert.equal(r.length, 1);
   assert.equal(r[0].sample, 1);
 });
