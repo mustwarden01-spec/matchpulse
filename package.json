@@ -6,7 +6,8 @@
   "dev": "next dev",
   "build": "next build",
   "typecheck": "tsc --noEmit",
-  "test": "node --experimental-strip-types --test lib/core.test.ts"
+  "test": "node --experimental-strip-types --test lib/core.test.ts tests/secrets.test.ts",
+  "lint": "eslint ."
  },
  "dependencies": {
   "next": "^16.0.10",
@@ -21,6 +22,9 @@
   "@types/node": "^22.0.0",
   "@types/react": "^19.0.0",
   "tailwindcss": "^4.1.0",
-  "@tailwindcss/postcss": "^4.1.0"
+  "@tailwindcss/postcss": "^4.1.0",
+  "eslint": "^9.39.0",
+  "@eslint/js": "^9.39.0",
+  "typescript-eslint": "^8.48.0"
  }
 }

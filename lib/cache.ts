@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { db } from "./supabase";
 
 export const LIMIT = Number(process.env.API_DAILY_LIMIT || 100);
 export function store() {
@@ -20,13 +21,18 @@ export async function save(path: string, body: any[]) {
 }
 /** Önbellek tazeyse API'ye gidilmez. Alınamazsa eski kopya, zamanıyla birlikte döner. */
 export async function cached(path: string, ttl: number): Promise<{ data: any[]; at: Date } | null> {
-  const db = store();
-  if (!db) { const data = await request(path); return data && { data, at: new Date() }; }
-  const { data: row } = await db.from("api_cache").select("body, fetched_at").eq("path", path).maybeSingle();
+  const cache = store();
+  // Koruma kurulamıyorsa API'ye hiç gidilmez
+  if (!cache) return null;
+  const { data: row } = await cache.from("api_cache").select("body, fetched_at").eq("path", path).maybeSingle();
   const old = row ? { data: row.body as any[], at: new Date(row.fetched_at) } : null;
   if (old && Date.now() - old.at.getTime() < ttl * 1000) return old;
-  const { data: used } = await db.rpc("take_quota", { p_limit: LIMIT });
-  if (!used) return old;
+  // Girişsiz ziyaretçi yalnızca önbelleği görür
+  const { data: auth } = await (await db()).auth.getUser();
+  if (!auth.user) return old;
+  // Kotanın %20'si dakikalık göreve ayrılır
+  const { data: allowed } = await cache.rpc("api_claim", { p_path: path, p_user: auth.user.id, p_daily: Math.floor(LIMIT * 0.8) });
+  if (allowed !== true) return old;
   const data = await request(path);
   if (!data) return old;
   await save(path, data);

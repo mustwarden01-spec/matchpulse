@@ -31,3 +31,6 @@ Next.js (sunucu) → veri adapter'ı (API-Football) → Supabase (RLS) → anali
 ```sql
 select cron.schedule('matchpulse', '* * * * *', $$ select net.http_get(url := 'https://SITE-ADRESINIZ/api/cron', headers := '{"Authorization":"Bearer GIZLI"}'::jsonb) $$);
 ```
+
+## API koruması (007)
+Canlıya almadan önce `007_api_guard.sql` çalıştırılmalıdır; çalışmazsa API'ye hiç istek gitmez. Girişsiz ziyaretçiler yalnızca önbelleği görür, bu yüzden dakikalık görev kurulmalıdır. SQL testleri: `bash tests/sql/run.sh` (boş bir PostgreSQL gerekir).
