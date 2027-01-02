@@ -9,4 +9,5 @@ D=$(TZ=Europe/Istanbul date +%F)
 for i in $(seq 10); do run -tAc "select api_claim('fixtures?date=$D&timezone=Europe/Istanbul','00000000-0000-0000-0000-000000000001',80)" > /tmp/claim$i & done
 wait
 [ "$(cat /tmp/claim* | grep -c '^t$')" = 1 ] || { echo "Eşzamanlılık testi başarısız"; exit 1; }
+run -f tests/sql/rls.sql
 echo "SQL testleri geçti"
